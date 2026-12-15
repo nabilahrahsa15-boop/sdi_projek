@@ -19,7 +19,7 @@ def test_importing_app_does_not_initialize_a_database(tmp_path):
 def test_borrow_success(client):
     r=client.post("/borrow",data=payload(),follow_redirects=True)
     assert r.status_code==200 and b"berhasil dicatat" in r.data and b"Ayu" in r.data
-    assert b">3 <small>/ 5 unit</small>" in client.get("/tools").data
+    assert b">3 <small>/ 5 eksemplar</small>" in client.get("/tools").data
 
 def test_insufficient_stock(client):
     r=client.post("/borrow",data=payload(quantity="99"),follow_redirects=True)
@@ -32,7 +32,7 @@ def test_required_fields(client):
 def test_borrow_form_has_grouped_accessible_sections_and_existing_hooks(client):
     response=client.get("/borrow?tool=1")
     assert response.status_code==200
-    for marker in [b"Identitas peminjam",b"Informasi alat",b"Waktu peminjaman",b"Tujuan peminjaman",b'id="borrowForm"',b'id="toolSelect"',b'id="quantityInput"',b'id="borrowDate"',b'id="returnDate"',b'id="selectedPreview"',b'name="csrf_token"']:
+    for marker in [b"Identitas peminjam",b"Informasi buku",b"Waktu peminjaman",b"Tujuan peminjaman",b'id="borrowForm"',b'id="bookSelect"',b'id="quantityInput"',b'id="borrowDate"',b'id="returnDate"',b'id="selectedPreview"',b'name="csrf_token"']:
         assert marker in response.data
     for field in [b'name="borrower_name"',b'name="borrower_identity"',b'name="study_program"',b'name="tool_id"',b'name="quantity"',b'name="borrow_date"',b'name="expected_return_date"',b'name="purpose"']:
         assert field in response.data
@@ -110,12 +110,12 @@ def test_request_log_is_json_with_required_fields(app,client,caplog):
     assert event["status"]==200 and isinstance(event["duration_ms"],(int,float))
 
 def test_catalog_search_category_and_availability(client):
-    response=client.get("/tools?q=Kamera&category=Multimedia")
-    assert b"MM-001" in response.data and b"MM-002" in response.data
-    assert b"laptop-lenovo.jpg" not in response.data
+    response=client.get("/tools?q=Python&category=Teknologi")
+    assert b"BK-006" in response.data
+    assert b"BK-001" not in response.data
     client.post("/borrow",data=payload(tool_id="1",quantity="5"))
     out=client.get("/tools?availability=out")
-    assert b"ELK-001" in out.data and b"laptop-lenovo.jpg" in out.data
+    assert b"BK-001" in out.data and b"book-laskar-pelangi.svg" in out.data
 
 def test_activity_search_and_date_filters(client):
     from datetime import date

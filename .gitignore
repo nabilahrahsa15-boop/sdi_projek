@@ -1,0 +1,44 @@
+﻿# Python bytecode, test and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local environment files and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local databases and SQLite sidecars
+instance/
+*.sqlite
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+
+# Local backups and deployment state
+.backup*/
+backup/
+backups/
+.deploy/
+
+# Build artifacts
+build/
+dist/
+
+# Temporary local files
+app.py.save
+cek_login.py

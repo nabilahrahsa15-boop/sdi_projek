@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Aktivitas Peminjaman{% endblock %}{% block breadcrumb %}Aktivitas Peminjaman{% endblock %}
+{% block content %}
+<section class="page-heading activity-heading">
+  <div><div class="eyebrow">RIWAYAT TRANSAKSI</div><h1>Aktivitas Peminjaman</h1><p>Pantau status peminjaman, cari transaksi, dan catat pengembalian.</p></div>
+  <a class="btn btn-quiet" href="{{ url_for('activity',status='Dipinjam') }}"><svg aria-hidden="true"><use href="#i-repeat"/></svg>Lihat peminjaman aktif</a>
+  <a class="btn btn-primary" href="{{ url_for('borrow') }}"><svg aria-hidden="true"><use href="#i-plus"/></svg>Peminjaman baru</a>
+</section>
+<section class="activity-stats" aria-label="Ringkasan transaksi">
+  <div class="mini-metric"><span class="metric-icon blue" aria-hidden="true"><svg><use href="#i-grid"/></svg></span><div><span>Total transaksi</span><b>{{ total }}</b></div></div>
+  <div class="mini-metric"><span class="metric-icon orange" aria-hidden="true"><svg><use href="#i-repeat"/></svg></span><div><span>Peminjaman aktif</span><b>{{ active }}</b></div></div>
+  <div class="mini-metric"><span class="metric-icon green" aria-hidden="true"><svg><use href="#i-check"/></svg></span><div><span>Dikembalikan</span><b>{{ returned }}</b></div></div>
+  <div class="mini-metric"><span class="metric-icon red" aria-hidden="true"><svg><use href="#i-alert"/></svg></span><div><span>Terlambat</span><b>{{ overdue }}</b></div></div>
+</section>
+<form class="filter-panel activity-filters" method="get" aria-label="Filter aktivitas peminjaman">
+  <label class="search-field"><svg aria-hidden="true"><use href="#i-search"/></svg><input name="q" value="{{ q }}" placeholder="Cari nama, NIM, atau buku..." aria-label="Cari transaksi"></label>
+  <label class="select-field"><span>Status</span><select class="form-select" name="status"><option value="">Semua status</option><option value="Dipinjam" {% if status=='Dipinjam' %}selected{% endif %}>Dipinjam</option><option value="Dikembalikan" {% if status=='Dikembalikan' %}selected{% endif %}>Dikembalikan</option><option value="Terlambat" {% if status=='Terlambat' %}selected{% endif %}>Terlambat</option></select></label>
+  <label class="select-field date-filter"><span>Dari tanggal</span><input class="form-control" type="date" name="date_from" value="{{ date_from }}"></label>
+  <label class="select-field date-filter"><span>Sampai tanggal</span><input class="form-control" type="date" name="date_to" value="{{ date_to }}"></label>
+  <button class="btn btn-primary filter-submit" type="submit">Terapkan</button><a class="btn btn-quiet" href="{{ url_for('activity') }}">Reset</a>
+</form>
+<section class="panel transactions-panel" aria-labelledby="transactionsTitle">
+  <div class="panel-heading table-panel-heading"><div><div class="eyebrow">TRANSAKSI</div><h2 id="transactionsTitle">Daftar peminjaman</h2><p>{{ borrowings|length }} transaksi sesuai filter</p></div></div>
+  <div class="table-responsive transaction-table-wrap"><table class="data-table transaction-table"><caption class="visually-hidden">Daftar transaksi peminjaman dan status pengembalian</caption><thead><tr><th scope="col">PEMINJAM</th><th scope="col">BUKU</th><th scope="col">JUMLAH</th><th scope="col">TANGGAL PINJAM</th><th scope="col">BATAS KEMBALI</th><th scope="col">KEMBALI AKTUAL</th><th scope="col">STATUS</th><th scope="col">AKSI</th></tr></thead>
+    <tbody>{% for r in borrowings %}{% set late = r.status=='Dipinjam' and r.expected_return_date<today %}
+      <tr>
+        <td data-label="Peminjam"><div class="person-cell"><a class="borrower-detail-link" href="{{ url_for('borrowing_detail',bid=r.id) }}"><b>{{ r.borrower_name }}</b><span aria-hidden="true">Lihat detail <svg><use href="#i-arrow"/></svg></span></a><small>{{ r.borrower_identity }}</small></div></td>
+        <td data-label="Buku"><div class="table-product"><img src="{{ url_for('static',filename='images/products/'+book_covers[r.tool_code]) }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ url_for('static',filename='images/products/fallback.svg') }}'"><span><b>{{ r.tool_name }}</b><small>{{ r.tool_code }}</small></span></div></td>
+        <td data-label="Jumlah"><span class="quantity-pill">{{ r.quantity }} eksemplar</span></td>
+        <td data-label="Tanggal pinjam">{{ r.borrow_date }}</td>
+        <td data-label="Batas kembali"><span class="{{ 'due-late' if late else '' }}">{{ r.expected_return_date }}</span></td>
+        <td data-label="Kembali aktual">{% if r.actual_return_date %}{{ r.actual_return_date }}{% else %}<span aria-label="Belum tersedia">&mdash;</span>{% endif %}</td>
+        <td data-label="Status"><span class="status-badge {{ 'late' if late else ('borrowed' if r.status=='Dipinjam' else 'returned') }}">{{ 'Terlambat' if late else r.status }}</span></td>
+        <td data-label="Tindakan">{% if r.status=='Dipinjam' %}<button type="button" class="btn btn-return" data-return-url="{{ url_for('return_tool',bid=r.id) }}" data-borrower="{{ r.borrower_name }}" data-book="{{ r.tool_name }}" aria-label="Tandai {{ r.tool_name }} dari {{ r.borrower_name }} sebagai dikembalikan">Tandai buku kembali</button>{% else %}<span class="returned-date"><svg aria-hidden="true"><use href="#i-check"/></svg>Selesai</span>{% endif %}</td>
+      </tr>
+    {% else %}<tr class="empty-row"><td colspan="8"><div class="empty-state"><span class="empty-symbol" aria-hidden="true"><svg><use href="#i-repeat"/></svg></span><b>Transaksi tidak ditemukan</b><span>Ubah kata kunci, tanggal, atau filter status untuk melihat riwayat.</span><a href="{{ url_for('activity') }}">Hapus filter</a></div></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

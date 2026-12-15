@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Detail Peminjaman{% endblock %}{% block breadcrumb %}Detail Peminjaman{% endblock %}
+{% block content %}
+{% set late = borrowing.status=='Dipinjam' and borrowing.expected_return_date<now_iso %}
+<section class="page-heading detail-page-heading">
+  <div><div class="eyebrow">TRANSAKSI #{{ borrowing.id }}</div><h1>Detail Peminjaman</h1><p>Rincian peminjam, buku, dan jadwal transaksi.</p></div>
+  <a class="btn btn-quiet" href="{{ url_for('activity') }}"><svg aria-hidden="true"><use href="#i-arrow"/></svg>Kembali ke aktivitas</a>
+</section>
+<section class="panel detail-hero" aria-label="Status transaksi">
+  <span class="detail-status-icon {{ 'late' if late else ('borrowed' if borrowing.status=='Dipinjam' else 'returned') }}" aria-hidden="true"><svg><use href="{{ '#i-alert' if late else ('#i-repeat' if borrowing.status=='Dipinjam' else '#i-check') }}"/></svg></span>
+  <div class="detail-status-copy"><span class="eyebrow">STATUS TRANSAKSI</span><h2>{{ 'Terlambat' if late else borrowing.status }}</h2><p>{% if late %}Tanggal batas kembali telah lewat. Buku masih tercatat dipinjam.{% elif borrowing.status=='Dipinjam' %}Buku masih dalam masa peminjaman.{% else %}Pengembalian telah tercatat pada {{ borrowing.actual_return_date }}.{% endif %}</p></div>
+  <span class="status-badge {{ 'late' if late else ('borrowed' if borrowing.status=='Dipinjam' else 'returned') }}">{{ 'Terlambat' if late else borrowing.status }}</span>
+</section>
+<div class="detail-layout">
+  <section class="panel detail-information" aria-labelledby="borrowerDetailTitle">
+    <div class="detail-section-heading"><span class="metric-icon blue" aria-hidden="true"><svg><use href="#i-grid"/></svg></span><div><h2 id="borrowerDetailTitle">Informasi peminjam</h2><p>Identitas yang tercatat pada transaksi ini</p></div></div>
+    <dl class="detail-facts">
+      <div><dt>Nama mahasiswa</dt><dd>{{ borrowing.borrower_name }}</dd></div><div><dt>NIM / nomor identitas</dt><dd>{{ borrowing.borrower_identity }}</dd></div><div><dt>Program studi</dt><dd>{{ borrowing.study_program or 'Belum tersedia' }}</dd></div>
+    </dl>
+    <div class="detail-purpose"><span class="eyebrow">TUJUAN PEMINJAMAN</span><p>{{ borrowing.purpose or 'Belum tersedia' }}</p></div>
+  </section>
+  <aside class="detail-side">
+    <section class="panel detail-book-card" aria-labelledby="bookDetailTitle">
+      <img src="{{ url_for('static',filename='images/products/'+book_cover) }}" alt="Sampul {{ borrowing.tool_name }}" onerror="this.onerror=null;this.src='{{ url_for('static',filename='images/products/fallback.svg') }}'">
+      <div class="detail-book-body"><div class="eyebrow">BUKU DIPINJAM</div><h2 id="bookDetailTitle">{{ borrowing.tool_name }}</h2><p>{{ borrowing.tool_code }} <span aria-hidden="true">&middot;</span> {{ borrowing.category }}</p><span class="quantity-pill">{{ borrowing.quantity }} eksemplar</span></div>
+    </section>
+    <section class="panel detail-schedule" aria-labelledby="scheduleDetailTitle">
+      <div class="detail-section-heading"><span class="metric-icon violet" aria-hidden="true"><svg><use href="#i-calendar"/></svg></span><div><h2 id="scheduleDetailTitle">Jadwal pengembalian</h2><p>Tanggal yang tercatat pada transaksi</p></div></div>
+      <dl class="detail-facts schedule-facts"><div><dt>Tanggal peminjaman</dt><dd>{{ borrowing.borrow_date }}</dd></div><div><dt>Batas kembali</dt><dd class="{{ 'due-late' if late else '' }}">{{ borrowing.expected_return_date }}</dd></div><div><dt>Pengembalian aktual</dt><dd>{{ borrowing.actual_return_date or 'Belum dikembalikan' }}</dd></div></dl>
+    </section>
+  </aside>
+</div>
+<div class="detail-actions"><a class="btn btn-quiet" href="{{ url_for('activity') }}"><svg aria-hidden="true"><use href="#i-arrow"/></svg>Kembali ke aktivitas</a>{% if borrowing.status=='Dipinjam' %}<button type="button" class="btn btn-primary" data-return-url="{{ url_for('return_tool',bid=borrowing.id) }}" data-borrower="{{ borrowing.borrower_name }}" data-book="{{ borrowing.tool_name }}" aria-label="Tandai {{ borrowing.tool_name }} dari {{ borrowing.borrower_name }} sebagai dikembalikan"><svg aria-hidden="true"><use href="#i-check"/></svg>Tandai buku kembali</button>{% endif %}</div>
+{% endblock %}

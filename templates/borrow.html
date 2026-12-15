@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Form Peminjaman{% endblock %}{% block breadcrumb %}Form Peminjaman{% endblock %}
+{% block content %}
+<section class="page-heading borrow-page-heading">
+  <div><div class="eyebrow">TRANSAKSI BARU</div><h1>Form Peminjaman</h1><p>Isi identitas peminjam, pilih buku, lalu tentukan jadwal penggunaan.</p></div>
+  <a href="{{ url_for('books') }}" class="btn btn-quiet"><svg aria-hidden="true"><use href="#i-arrow"/></svg>Kembali ke katalog</a>
+</section>
+<div class="borrow-layout">
+  <form method="post" class="panel borrow-form" id="borrowForm" aria-label="Form pencatatan peminjaman">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <section class="form-section" aria-labelledby="borrowerSectionTitle">
+      <div class="form-section-title"><span class="section-number" aria-hidden="true">01</span><div><h2 id="borrowerSectionTitle">Identitas peminjam</h2><p>Masukkan data sesuai identitas kampus.</p></div></div>
+      <div class="form-fields">
+        <label class="field-group"><span>Nama lengkap <em>*</em></span><input class="form-control" name="borrower_name" required maxlength="120" autocomplete="name" placeholder="Contoh: Aditya Pratama"></label>
+        <label class="field-group"><span>NIM / nomor identitas <em>*</em></span><input class="form-control" name="borrower_identity" required maxlength="80" autocomplete="off" placeholder="Contoh: 20240001"></label>
+        <label class="field-group full-field"><span>Program studi <em>*</em></span><input class="form-control" name="study_program" required maxlength="120" autocomplete="organization-title" placeholder="Contoh: Sistem Informasi"></label>
+      </div>
+    </section>
+    <div class="form-divider"></div>
+    <section class="form-section" aria-labelledby="bookSectionTitle">
+      <div class="form-section-title"><span class="section-number" aria-hidden="true">02</span><div><h2 id="bookSectionTitle">Informasi buku</h2><p>Pilih buku yang tersedia dan tentukan jumlah eksemplar.</p></div></div>
+      <div class="form-fields">
+        <label class="field-group full-field"><span>Pilih buku <em>*</em></span><select class="form-select" name="tool_id" id="bookSelect" required aria-describedby="bookHelp"><option value="">Pilih buku yang tersedia</option>{% for t in books %}<option value="{{ t.id }}" data-name="{{ t.name }}" data-code="{{ t.code }}" data-category="{{ t.category }}" data-stock="{{ t.stock }}" data-image="{{ url_for('static',filename='images/products/'+book_covers[t.code]) }}" {% if selected_book and selected_book.id==t.id %}selected{% endif %}>{{ t.name }} · {{ t.code }} · {{ t.stock }} tersedia</option>{% endfor %}</select>{% if not books %}<small class="field-help warning-text" id="bookHelp">Tidak ada buku yang tersedia saat ini.</small>{% else %}<small class="field-help" id="bookHelp">Pilihan hanya menampilkan buku yang memiliki stok.</small>{% endif %}</label>
+        <label class="field-group"><span>Jumlah eksemplar <em>*</em></span><input class="form-control" name="quantity" id="quantityInput" type="number" min="1" max="{{ selected_book.stock if selected_book else '' }}" value="1" required inputmode="numeric" aria-describedby="quantityHelp"><small class="field-help" id="quantityHelp">Pilih buku untuk melihat batas stok.</small></label>
+      </div>
+    </section>
+    <div class="form-divider"></div>
+    <section class="form-section" aria-labelledby="scheduleSectionTitle">
+      <div class="form-section-title"><span class="section-number" aria-hidden="true">03</span><div><h2 id="scheduleSectionTitle">Waktu peminjaman</h2><p>Tentukan tanggal pinjam dan batas pengembalian.</p></div></div>
+      <div class="form-fields">
+        <label class="field-group"><span>Tanggal peminjaman <em>*</em></span><input class="form-control" name="borrow_date" id="borrowDate" type="date" value="{{ today }}" required></label>
+        <label class="field-group"><span>Batas pengembalian <em>*</em></span><input class="form-control" name="expected_return_date" id="returnDate" type="date" value="{{ today }}" min="{{ today }}" required></label>
+      </div>
+    </section>
+    <div class="form-divider"></div>
+    <section class="form-section" aria-labelledby="purposeSectionTitle">
+      <div class="form-section-title"><span class="section-number" aria-hidden="true">04</span><div><h2 id="purposeSectionTitle">Tujuan peminjaman</h2><p>Jelaskan kegiatan atau keperluan membaca.</p></div></div>
+      <label class="field-group"><span>Keperluan peminjaman <em>*</em></span><textarea class="form-control" name="purpose" required maxlength="500" rows="4" placeholder="Contoh: referensi tugas kuliah"></textarea><small class="field-help">Maksimal 500 karakter.</small></label>
+    </section>
+    <div class="form-actions"><button class="btn btn-quiet" type="reset">Reset form</button><button class="btn btn-primary" type="submit" {% if not books %}disabled{% endif %}><svg aria-hidden="true"><use href="#i-check"/></svg>Simpan peminjaman</button></div>
+  </form>
+  <aside class="borrow-aside" aria-label="Ringkasan dan informasi peminjaman">
+    <div class="panel selected-book-panel">
+      <div class="panel-heading"><div><div class="eyebrow">RINGKASAN BUKU</div><h2>Buku yang dipilih</h2></div><span class="panel-icon" aria-hidden="true"><svg><use href="#i-box"/></svg></span></div>
+      <div class="selected-preview" id="selectedPreview" aria-live="polite" aria-atomic="true" {% if not selected_book %}hidden{% endif %}>{% if selected_book %}<img id="previewImage" src="{{ url_for('static',filename='images/products/'+book_covers[selected_book.code]) }}" alt="Sampul {{ selected_book.name }}" onerror="this.onerror=null;this.src='{{ url_for('static',filename='images/products/fallback.svg') }}'"><div class="preview-category" id="previewCategory">{{ selected_book.category }}</div><h3 id="previewName">{{ selected_book.name }}</h3><div class="preview-code" id="previewCode">{{ selected_book.code }}</div><div class="preview-stock"><span>Stok tersedia</span><b id="previewStock">{{ selected_book.stock }} eksemplar</b></div>{% else %}<img id="previewImage" src="{{ url_for('static',filename='images/products/fallback.svg') }}" alt=""><div class="preview-category" id="previewCategory">Belum dipilih</div><h3 id="previewName">Pilih buku dari daftar</h3><div class="preview-code" id="previewCode">Ringkasan buku akan tampil di sini</div><div class="preview-stock"><span>Stok tersedia</span><b id="previewStock">?</b></div>{% endif %}</div>
+      <div class="preview-empty" id="previewEmpty" {% if selected_book %}hidden{% endif %}><span class="empty-symbol" aria-hidden="true"><svg><use href="#i-box"/></svg></span><b>Belum ada buku dipilih</b><p>Ringkasan dan stok buku akan tampil setelah memilih buku.</p></div>
+    </div>
+    <div class="panel process-note"><span class="note-icon" aria-hidden="true"><svg><use href="#i-alert"/></svg></span><div><b>Stok diperiksa otomatis</b><p>Jumlah pinjaman tidak dapat melebihi stok yang tersedia. Stok diperbarui setelah transaksi berhasil disimpan.</p></div></div>
+  </aside>
+</div>
+{% endblock %}

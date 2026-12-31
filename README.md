@@ -12,6 +12,12 @@ Aplikasi Flask + SQLite ini menyediakan katalog buku, pencatatan pinjaman, penge
 - `static/style.css`: tampilan responsif
 - `tests/`: integration tests
 - `Dockerfile`, `docker-compose.yml`: container dan volume persisten
+- `LAPORAN.md`: ringkasan proyek, kontributor, dan alur CI/CD
+
+## Kontributor
+
+- [@Ariqhammam](https://github.com/Ariqhammam)
+- [@bila](https://github.com/bila)
 
 ## Akun administrator dan keamanan
 
@@ -94,7 +100,7 @@ Set `DOCKER_DATABASE_PATH` pada PowerShell ke `$restorePath` (`$env:DOCKER_DATAB
 
 ## Release dan deployment
 
-Pull request menjalankan pytest dan build image. Tag versi menerbitkan image ke GHCR dengan tag versi dan commit, lalu workflow staging menarik image immutable berdasarkan digest, memeriksa endpoint dan menjalankan transaksi pinjam-kembali dengan database sementara yang dihapus setelahnya. Setelah smoke checks sukses, workflow meneruskan digest yang sama ke production. Production menggunakan GitHub Environment bernama `production`; atur required reviewers di pengaturan repository agar promosi memerlukan persetujuan. Lihat [RUNBOOK.md](RUNBOOK.md) untuk label runner, secrets, rollback, dan backup/restore.
+CI dan CD berada di dua workflow: `.github/workflows/ci.yml` menjalankan pemeriksaan pull request/push dan memanggil `.github/workflows/deploy.yml` untuk tag versi; workflow deployment menerbitkan image ke GHCR, deploy staging, lalu meneruskan digest yang sama ke production setelah smoke checks staging sukses. Production menggunakan GitHub Environment bernama `production`; atur required reviewers agar promosi memerlukan persetujuan. Lihat [LAPORAN.md](LAPORAN.md) untuk ringkasan proyek dan [RUNBOOK.md](RUNBOOK.md) untuk label runner, secrets, rollback, dan backup/restore.
 
 Untuk demo UAS tanpa VPS, laptop dapat menjalankan staging dan production pada dua port lokal. Siapkan Docker Desktop dengan WSL2 Ubuntu, lalu daftarkan satu self-hosted runner Linux dengan label campus-staging dan campus-production. Runner harus aktif saat workflow berjalan. Staging menggunakan port 5001 dan production 5002; Compose memisahkan named volume SQLite. Lihat RUNBOOK.md untuk langkah lengkap. Binding default hanya ke 127.0.0.1 dan SESSION_COOKIE_SECURE=false untuk demo HTTP lokal. Untuk URL publik, gunakan HTTPS dan aktifkan cookie Secure. Deployment nyata belum dijalankan.
 
@@ -109,3 +115,4 @@ Lihat [RUNBOOK.md](RUNBOOK.md) untuk prosedur operasional.
 - `v1.1.0`: autentikasi admin, perlindungan CSRF, program studi/keperluan, serta detail transaksi.
 
 Nomor versi yang berjalan tetap dibaca dari `APP_VERSION` dan dilaporkan oleh `/version`; atur nilainya sesuai tag image saat merilis.
+

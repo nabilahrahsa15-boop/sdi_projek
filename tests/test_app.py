@@ -4,9 +4,11 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from datetime import date, timedelta
 
 def payload(**kw):
-    d={"borrower_name":"Ayu","borrower_identity":"20240001","tool_id":"1","quantity":"2","borrow_date":"2026-12-15","expected_return_date":"2026-12-20","study_program":"Sistem Informasi","purpose":"Keperluan akademik","csrf_token":"test-csrf"}; d.update(kw); return d
+    today=date.today()
+    d={"borrower_name":"Ayu","borrower_identity":"20240001","tool_id":"1","quantity":"2","borrow_date":today.isoformat(),"expected_return_date":(today+timedelta(days=5)).isoformat(),"study_program":"Sistem Informasi","purpose":"Keperluan akademik","csrf_token":"test-csrf"}; d.update(kw); return d
 
 def test_importing_app_does_not_initialize_a_database(tmp_path):
     database=tmp_path/"import-only.sqlite3"
@@ -170,3 +172,4 @@ def test_old_database_migrates_without_losing_rows(tmp_path):
     with sqlite3.connect(path) as db:
         assert db.execute("SELECT name FROM tools WHERE code='OLD-1'").fetchone()[0]=="Alat Lama"
         assert db.execute("SELECT borrower_name,study_program,purpose FROM borrowings WHERE id=1").fetchone()==("Rina","","")
+

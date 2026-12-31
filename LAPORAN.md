@@ -6,8 +6,8 @@
 
 Kontributor proyek:
 
-- [@Ariqhammam](https://github.com/Ariqhammam)
-- [@bila](https://github.com/bila)
+- Nabilah Rahsa
+- Ariq Hammam Naufal ([`@Ariqhammam`](https://github.com/Ariqhammam))
 
 ## Tujuan dan fitur
 
@@ -40,7 +40,18 @@ Dengan virtual environment aktif, jalankan `python app.py`, lalu buka <http://lo
 
 Server lokal telah dijalankan pada port 5000. Pemeriksaan manual pada `/health`, `/ready`, `/version`, dan halaman `/login` berhasil merespons. Versi yang dilaporkan adalah `1.1.0`.
 
-Workflow CI memuat pytest dan pemeriksaan image, tetapi hasil eksekusi GitHub Actions tidak dapat diklaim dari workspace ini. Job deploy staging/production juga belum diverifikasi pada runner GitHub; diperlukan akses repository, environment, secrets, serta runner yang disebutkan di atas.
+GitHub Actions pada PR #1 dan setelah merge ke `main` berhasil. Job CI melaporkan 21 tes lulus, `pip check` bersih, Docker image berhasil dibangun, dan smoke test `/ready` serta `/version` berhasil. Deployment staging/production belum dijalankan karena membutuhkan tag rilis, secrets GitHub Environment, serta runner dengan label deployment.
+
+## Pembagian tugas kelompok
+
+| Anggota | Area kontribusi |
+| --- | --- |
+| Nabilah Rahsa | Aplikasi inti Flask, database SQLite, autentikasi admin dan CSRF, alur katalog/peminjaman/pengembalian, dashboard/monitoring, test suite, dan integrasi CI/CD. |
+| Ariq Hammam Naufal | Penyempurnaan tampilan UI responsif, konfigurasi Docker/container, dan review hasil perubahan. |
+
+Daftar contributor juga tersedia di `CONTRIBUTORS.md`. Di GitHub, `@Ariqhammam` memiliki akses write dan dicatat sebagai co-author pada commit dokumentasi contributor.
+
+Laporan Word lengkap tersedia pada `Laporan_Proyek_PUSTAKA_Nabilah_Rahsa_Ariq_Hammam_Naufal.docx`.
 
 ## Kesimpulan
 

@@ -11,7 +11,7 @@ PDF UAS memperbolehkan laptop kelompok sebagai environment utama; VPS hanya tamb
 3. Workflow ini memakai port 5001 untuk staging dan 5002 untuk production, serta mengikat port hanya ke 127.0.0.1. SESSION_COOKIE_SECURE disetel false untuk demo HTTP lokal.
 4. Daftarkan satu GitHub Actions self-hosted runner di Ubuntu/WSL dengan kedua label campus-staging dan campus-production. Job production berjalan sesudah staging; pasang required reviewers pada Environment production.
 5. Batasi siapa yang boleh membuat tag rilis. Job tes pull request tetap berjalan pada runner GitHub-hosted. Jangan biarkan laptop tidur saat workflow deployment berjalan.
-6. Tag rilis yang lolos CI menerbitkan image ke GHCR. Staging menjalankan smoke test; sesudah approval, production menerima digest image yang sama.
+6. Workflow CI di `.github/workflows/ci.yml` memanggil reusable workflow `.github/workflows/deploy.yml` untuk tag rilis yang lolos tes. Image diterbitkan ke GHCR, staging menjalankan smoke test, lalu production menerima digest image yang sama sesudah approval environment.
 
 Docker Compose menggunakan project berbeda untuk staging dan production, sehingga named volume SQLite keduanya terpisah. File .env.staging dan .env.production harus berisi konfigurasi masing-masing dan tetap diabaikan Git. Data database utama lokal tidak disalin otomatis ke environment demo.
 
@@ -22,7 +22,7 @@ Laptop ini bukan hosting publik dan aplikasi tidak tersedia saat laptop mati. Un
 1. Siapkan GitHub Environments bernama `staging` dan `production`. Pasang required reviewers pada `production` agar promosi menunggu persetujuan.
 2. Daftarkan self-hosted runner Linux Docker yang persisten dengan label `campus-staging` dan `campus-production`; pada mode laptop, satu runner Ubuntu/WSL memakai kedua label dengan port berbeda; pada dua host, daftarkan satu runner per host. Compose memisahkan volume berdasarkan project. Batasi izin membuat tag `v*` kepada release maintainers.
 3. Tambahkan environment secrets `APP_SECRET_KEY` (minimal 32 karakter), `ADMIN_USERNAME`, dan `ADMIN_PASSWORD` (minimal 12 karakter) pada kedua environment.
-4. Buat tag semantik seperti `v1.1.0`. CI menjalankan tes dan build, menerbitkan image bertag versi serta commit, kemudian staging menarik image berdasarkan digest.
+4. Buat tag semantik seperti `v1.1.0`. Workflow CI menjalankan tes/build dan memanggil workflow deployment, yang menerbitkan image bertag versi serta commit; staging kemudian menarik image berdasarkan digest.
 5. Workflow menguji `/health`, `/ready`, dan `/version` di staging, lalu menjalankan `scripts/smoke_transactions.py` di container. Skrip membuat database SQLite sementara, menguji login/pinjam/kembali dan perubahan stok, kemudian menghapus database itu. Jika sukses, job production menunggu persetujuan GitHub Environment lalu mempromosikan digest yang sama.
 6. Catat commit SHA, digest, waktu deploy, hasil smoke test, dan durasi recreate.
 
@@ -60,3 +60,4 @@ Contoh perintah PowerShell lokal dan Docker ada pada bagian Backup dan restore d
 ## Drill yang masih perlu dijalankan per environment
 
 Buktikan CI menolak tes gagal, fault 503 terkontrol khusus staging, persetujuan production, rollback image, backup/restore pada salinan, serta persistensi setelah recreate container. Lampirkan waktu, versi/digest, bukti sebelum-sesudah, dan postmortem singkat. Workflow dan skrip sudah disiapkan, tetapi belum dijalankan karena akses repo, environments, runner, dan host belum tersambung pada workspace ini.
+
